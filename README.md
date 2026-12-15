@@ -1,4 +1,4 @@
-# GEGH — Un solo trazo (v8.0)
+# GEGH — Un solo trazo (v8.1)
 
 Sitio de **Grupo Empresarial Guerrero Herrera S.A.S.** · [grupoguerreroherrera.com](https://www.grupoguerreroherrera.com/) · Bucaramanga.
 
@@ -32,7 +32,8 @@ La banda sonora (`assets/audio`, 3,5 MB) suena en bucle continuo: dos reproducto
 ## Archivos
 
 ```
-index.html                 contenido, estilos, metadatos (SEO, Open Graph, JSON-LD)
+index.html                 contenido y metadatos (SEO, Open Graph, JSON-LD)
+assets/css/site.css        estilos del sitio (noscript.css: ajuste para navegadores sin JavaScript)
 vercel.json                cabeceras de seguridad y caché (las aplica Vercel)
 assets/js/audio.js         banda sonora (bucle con fundido cruzado), espectro y gestos de ruido
 assets/audio/              pista del sitio (guarda aparte su licencia o recibo)
@@ -46,6 +47,7 @@ assets/favicon.svg · assets/og.png · robots.txt · sitemap.xml · google*.html
 SECURITY.md                política de seguridad (GitHub la muestra en la pestaña Security)
 scripts/verificar.py       verificación previa a publicar (la corre GitHub Actions)
 .github/workflows/         verificación automática en cada cambio
+.github/dependabot.yml     mantiene al día las acciones de GitHub que corren la verificación
 ```
 
 ## Marcas
@@ -59,12 +61,12 @@ scripts/verificar.py       verificación previa a publicar (la corre GitHub Acti
 - **Textos**: `index.html`, por capítulos (`#hero`, `#manifiesto`, `#servicios`, `#software`, `#multimedia`, `#aprendizaje`, `#proceso`, `#colaboracion`, `#contacto`). Cada capítulo tiene su titular (`.tt`), sus etiquetas (`.call`) y su línea de acción (`.bc`).
 - **Titulares de la escena**: si cambias un titular en el HTML, cámbialo también en el arreglo `TITLES` de `scene.js` (una entrada por capítulo, una cadena por línea; la última línea va en el color de acento).
 - **WhatsApp**: busca `573025280632`; cada botón lleva un mensaje prellenado distinto.
-- **Colores**: variables al inicio del `<style>` (`--ink`, `--bone`, `--field`, `--red`, `--signal`) y, para la escena, las constantes `INK`, `BONE`, `FIELD`, `RED` y `SIG` de `scene.js`.
-- **Tipografía**: se sirve desde `assets/fonts` (sin Google Fonts). Para cambiarla, añade su WOFF2 ahí, ajusta el `@font-face` del `<style>` y el nombre de la familia en `buildTitles` (`scene.js`).
+- **Colores**: variables al inicio de `assets/css/site.css` (`--ink`, `--bone`, `--field`, `--red`, `--signal`) y, para la escena, las constantes `INK`, `BONE`, `FIELD`, `RED` y `SIG` de `scene.js`.
+- **Tipografía**: se sirve desde `assets/fonts` (sin Google Fonts). Para cambiarla, añade su WOFF2 ahí, ajusta el `@font-face` de `assets/css/site.css` y el nombre de la familia en `buildTitles` (`scene.js`).
 - **Música**: reemplaza el archivo en `assets/audio/` y actualiza `TRACK` al inicio de `audio.js` (ruta, cola de silencio final que se recorta del bucle, duración del fundido y nivel). Si cambias la pista con el mismo nombre, los visitantes recientes pueden oír la anterior hasta siete días (caché).
 - **Escena**: `scene.js`. Cada formación es una función que devuelve 216 huecos (`monogram`, `exploded`, `grid`, `lattice`, `wave`, `aula`, `stairs`, `towers`); el arreglo `P` define cámara, colores y luz por capítulo.
 - **Three.js**: `three.r160.min.js` es three.js r160 más `RoundedBoxGeometry`, `EffectComposer`, `RenderPass`, `GTAOPass`, `UnrealBloomPass`, `ShaderPass` y `OutputPass`, empaquetados una sola vez con esbuild (`--bundle --format=esm --minify`). No hace falta volver a generarlo para editar el sitio.
-- **Regla de oro**: nada de `<script>` inline ni atributos `onclick` en el HTML (la CSP los bloquea) y nada de `innerHTML` en el JavaScript (Trusted Types lo bloquea); todo el JavaScript va en `assets/js`. `scripts/verificar.py` avisa si se rompe la primera regla.
+- **Regla de oro**: nada de `<script>` ni `<style>` inline, ni atributos `onclick` o `style=""` en el HTML (la CSP los bloquea); nada de `innerHTML`, `eval`, `localStorage` ni cookies en el JavaScript. Todo el JavaScript va en `assets/js` y todos los estilos en `assets/css`. `scripts/verificar.py` avisa si se rompe cualquiera de estas reglas.
 
 ## Seguridad
 
@@ -72,7 +74,7 @@ El sitio es estático: no tiene servidor propio, base de datos, cuentas, formula
 
 | Medida | Dónde | Qué evita |
 |---|---|---|
-| **Content-Security-Policy** estricta: solo scripts del propio dominio, sin `eval`, sin iframes, sin objetos, `base-uri` y `form-action` cerrados, **Trusted Types** | `vercel.json` | XSS: aunque alguien lograra inyectar HTML, el navegador no ejecutaría su script |
+| **Content-Security-Policy** estricta: solo scripts y estilos del propio dominio (nada inline), sin `eval`, sin iframes, sin objetos, `base-uri` y `form-action` cerrados, **Trusted Types** | `vercel.json` | XSS e inyección de estilos: aunque alguien lograra inyectar HTML, el navegador no ejecutaría su script ni aplicaría su CSS |
 | `frame-ancestors 'none'` + `X-Frame-Options: DENY` | `vercel.json` | clickjacking (meter el sitio en un iframe ajeno) |
 | `X-Content-Type-Options: nosniff` | `vercel.json` | que el navegador "adivine" tipos de archivo |
 | `Referrer-Policy: strict-origin-when-cross-origin` | `vercel.json` | filtrar la URL completa a terceros |
@@ -81,7 +83,9 @@ El sitio es estático: no tiene servidor propio, base de datos, cuentas, formula
 | COOP / CORP `same-origin`; CORS acotado al dominio | `vercel.json` | que otros orígenes lean o embeban los recursos |
 | **Sin terceros**: Three.js, la tipografía y la música viven en `assets/` | `index.html` | dependencia y fuga de datos a CDNs/Google Fonts (relevante para visitantes europeos: RGPD) |
 | `.well-known/security.txt` y `SECURITY.md` | raíz | que alguien que encuentre un fallo no sepa a quién avisar |
-| `scripts/verificar.py` en GitHub Actions | `.github/` | subir secretos, archivos `.env`, scripts inline o recursos `http://` por descuido |
+| `scripts/verificar.py` en GitHub Actions | `.github/` | subir secretos, archivos `.env`, scripts o estilos inline, recursos `http://`, `innerHTML`/`eval`, datos guardados en el navegador o un CORS abierto (`*`) por descuido |
+| Dependabot para las acciones de GitHub | `.github/dependabot.yml` | que la verificación corra con acciones desactualizadas |
+| Sin almacenamiento en el navegador: ni cookies, ni `localStorage` | `assets/js` | que haya tokens o datos de visitantes que robar |
 | `.gitignore` con `.env`, llaves y `.vercel/` | raíz | versionar secretos sin querer |
 
 Three.js se incluye fijado en r160 junto con sus complementos (`assets/js/three.r160.min.js`, un solo archivo local); solo se usa para dibujar, sin cargar archivos de terceros ni entrada del usuario, así que no tiene superficie de ataque. Actualizarlo es opcional y un cambio de API, no de seguridad.
