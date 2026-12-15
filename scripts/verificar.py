@@ -179,7 +179,7 @@ except FileNotFoundError:
     err('falta .well-known/security.txt')
 
 # ---------- archivos básicos ----------
-for rel in ('robots.txt', 'sitemap.xml', 'assets/favicon.svg', 'assets/og.png', 'assets/js/three.r160.min.js', 'assets/js/scene.js', 'assets/js/app.js', 'assets/css/site.css'):
+for rel in ('robots.txt', 'sitemap.xml', 'assets/favicon.svg', 'assets/og.jpg', 'assets/js/three.r160.min.js', 'assets/js/scene.js', 'assets/js/app.js', 'assets/css/site.css'):
     if not os.path.exists(os.path.join(RAIZ, rel)):
         err(f'falta {rel}')
 # la pista que audio.js reproduce debe existir
