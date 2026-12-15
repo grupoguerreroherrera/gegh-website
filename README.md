@@ -92,9 +92,10 @@ Three.js se incluye fijado en r160 junto con sus complementos (`assets/js/three.
 
 **Pendientes que no se hacen desde el código** (se configuran en las cuentas y el DNS):
 
-- Activar verificación en dos pasos en GitHub y en Vercel, y en el correo de la empresa.
+- Activar verificación en dos pasos en GitHub y en Vercel, y en el buzón de la empresa (en Namecheap ya está activa desde diciembre de 2026).
 - En GitHub: *Settings → Code security* → activar *Secret scanning* y *Push protection*; opcionalmente proteger la rama `main` para que todo cambio entre por pull request.
-- En el DNS (Namecheap): añadir **DMARC** (`_dmarc` TXT, empezar con `v=DMARC1; p=none; rua=mailto:direccioncomercial@grupoguerreroherrera.com`, y pasar a `p=quarantine` tras unas semanas), activar **DKIM** desde el panel de Private Email, y un registro **CAA** `0 issue "letsencrypt.org"` (Vercel emite con Let's Encrypt). Hoy existe SPF pero no DMARC ni DKIM, así que el dominio puede suplantarse en correos.
+- En el DNS (Namecheap): el correo ya tiene **SPF**, **DKIM** (`privateemail._domainkey`) y **DMARC** (`_dmarc` TXT, `v=DMARC1; p=none`) desde el 15 de diciembre de 2026. DMARC está en modo de observación: tras unas semanas de uso normal del buzón, pasarlo a `p=quarantine` para que los correos que suplanten el dominio se marquen como sospechosos. Sigue pendiente un registro **CAA** `0 issue "letsencrypt.org"` (Vercel emite con Let's Encrypt).
+- El buzón `direccioncomercial@` vive en Private Email de Namecheap (plan Launch, con renovación automática anual). Si el cobro de la renovación falla, el buzón se elimina y los mensajes no se recuperan: mantener un medio de pago vigente en la cuenta.
 - Renovar la fecha `Expires` de `.well-known/security.txt` cada año (la verificación avisa 30 días antes).
 - Opcional: enviar el dominio a hstspreload.org (una vez hecho, es muy difícil volver a HTTP).
 
