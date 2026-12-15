@@ -2,7 +2,7 @@
    Reproduce la pista del sitio (assets/audio) en bucle continuo: dos reproductores
    alternan con un fundido cruzado antes del final, así nunca se oye el corte.
    Pasa por Web Audio para controlar el volumen con fundidos (también en iOS),
-   entregar la forma de onda a la escena 3D y añadir dos gestos de ruido
+   entregar la forma de onda y el espectro a la escena 3D y añadir dos gestos de ruido
    (soplo al cambiar de capítulo y tic al pulsar), sin notas que choquen con la música.
    Diseño y desarrollo: Grupo Empresarial Guerrero Herrera (GEGH), Bucaramanga.
    Propiedad de Grupo Empresarial Guerrero Herrera S.A.S. */
@@ -12,10 +12,10 @@
   /* Pista: ruta, cola de silencio al final (s) que se recorta del bucle,
      duración del fundido cruzado (s) y nivel de reproducción (0..1). */
   const TRACK = {
-    src: 'assets/audio/ill-never-gonna-say-goodbye-instrumental.mp3',
+    src: 'assets/audio/frenetics-miami.mp3',
     tail: 1.5,
     crossfade: 4.0,
-    level: 0.45
+    level: 0.4
   };
 
   class GEGHAudio {
@@ -249,6 +249,23 @@
       this.analyser.getByteTimeDomainData(this._wave);
       const step = this._wave.length / out.length;
       for (let i = 0; i < out.length; i++) out[i] = this._wave[Math.floor(i * step)];
+      return true;
+    }
+
+    /* espectro por bandas (graves a agudos), 0..1, para la onda del capítulo Multimedia;
+       devuelve false si no hay audio */
+    spectrum(out) {
+      if (!this.ready || !this.analyser) return false;
+      if (!this._freq) this._freq = new Uint8Array(this.analyser.frequencyBinCount);
+      this.analyser.getByteFrequencyData(this._freq);
+      const n = out.length, max = Math.floor(this._freq.length * 0.62);
+      for (let i = 0; i < n; i++) {
+        const a = Math.floor(Math.pow(i / n, 1.7) * max);
+        const b = Math.max(a + 1, Math.floor(Math.pow((i + 1) / n, 1.7) * max));
+        let sum = 0;
+        for (let j = a; j < b; j++) sum += this._freq[j];
+        out[i] = sum / ((b - a) * 255);
+      }
       return true;
     }
 
