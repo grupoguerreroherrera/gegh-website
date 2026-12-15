@@ -1,0 +1,11 @@
+# Mantiene al día las acciones que usa la verificación automática (.github/workflows).
+# El sitio no tiene dependencias de npm; Three.js va fijado en assets/js y se actualiza a mano.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: "Acciones"

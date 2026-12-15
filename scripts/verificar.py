@@ -5,8 +5,10 @@
 
 Comprueba lo que la política de seguridad del sitio da por sentado:
   - vercel.json es JSON válido y conserva las cabeceras de seguridad.
-  - index.html no tiene scripts inline ni manejadores on*= (la CSP los bloquearía),
+  - index.html no tiene scripts ni estilos inline, ni manejadores on*= (la CSP los bloquearía),
     ni enlaces http:// ni recursos de otros dominios.
+  - El JavaScript propio no usa innerHTML ni similares (Trusted Types), ni eval, ni guarda
+    nada en el navegador (localStorage, cookies).
   - Ningún archivo del repositorio parece contener secretos (claves, tokens, llaves privadas).
   - No hay archivos .env ni llaves privadas versionados.
   - /.well-known/security.txt sigue vigente (Expires en el futuro).
@@ -45,6 +47,12 @@ try:
     csp = cab.get('content-security-policy', '')
     if "script-src 'self'" not in csp or "'unsafe-eval'" in csp or re.search(r"script-src[^;]*'unsafe-inline'", csp):
         err('vercel.json: la CSP debe mantener script-src \'self\' sin unsafe-inline ni unsafe-eval')
+    if "style-src 'self'" not in csp or re.search(r"style-src[^;]*'unsafe-inline'", csp):
+        err('vercel.json: la CSP debe mantener style-src \'self\' sin unsafe-inline')
+    if 'require-trusted-types-for' not in csp:
+        err('vercel.json: la CSP debe mantener require-trusted-types-for \'script\'')
+    if cab.get('access-control-allow-origin', '').strip() == '*':
+        err('vercel.json: Access-Control-Allow-Origin no puede ser *')
 except FileNotFoundError:
     err('falta vercel.json')
 except json.JSONDecodeError as e:
@@ -58,6 +66,8 @@ for m in re.finditer(r'<script\b([^>]*)>', html, re.I):
         err('index.html: hay un <script> inline; la CSP solo permite scripts en assets/js')
 if re.search(r'\son[a-z]+\s*=', html, re.I):
     err('index.html: hay manejadores on*= inline; muévelos a assets/js/app.js')
+if re.search(r'<style\b', html, re.I) or re.search(r'\sstyle\s*=\s*["\']', html, re.I):
+    err('index.html: hay estilos inline (<style> o style=""); la CSP solo permite hojas en assets/css')
 if re.search(r'javascript:', html, re.I):
     err('index.html: hay URLs javascript:')
 for m in re.finditer(r'(?:src|href)=["\'](https?://[^"\']+)', html, re.I):
@@ -86,6 +96,40 @@ for m in re.finditer(r'(?:src|href)=["\'](assets/[^"\'#?]+)', html):
 for m in re.finditer(r'url\((assets/[^)\'"]+)\)', html):
     if not os.path.exists(os.path.join(RAIZ, m.group(1))):
         err(f'index.html (CSS) referencia un archivo que no existe: {m.group(1)}')
+
+# hojas de estilo: los recursos que citan deben existir
+css_dir = os.path.join(RAIZ, 'assets', 'css')
+if os.path.isdir(css_dir):
+    for nombre in os.listdir(css_dir):
+        if not nombre.endswith('.css'):
+            continue
+        for m in re.finditer(r'url\(["\']?([^)"\']+)', leer(os.path.join('assets', 'css', nombre))):
+            ref = m.group(1)
+            if ref.startswith(('data:', 'http')):
+                if ref.startswith('http'):
+                    err(f'assets/css/{nombre}: recurso de otro dominio: {ref}')
+                continue
+            if not os.path.exists(os.path.normpath(os.path.join(css_dir, ref))):
+                err(f'assets/css/{nombre} referencia un archivo que no existe: {ref}')
+
+# ---------- JavaScript propio ----------
+# Sin HTML armado con cadenas (XSS), sin eval y sin guardar nada en el navegador.
+PROHIBIDO_JS = [
+    (r'\.(?:innerHTML|outerHTML)\s*[+]?=', 'asigna innerHTML/outerHTML'),
+    (r'\binsertAdjacentHTML\s*\(', 'usa insertAdjacentHTML'),
+    (r'\bdocument\.write(?:ln)?\s*\(', 'usa document.write'),
+    (r'\beval\s*\(|\bnew\s+Function\s*\(', 'usa eval o new Function'),
+    (r'\b(?:localStorage|sessionStorage)\b', 'guarda datos en localStorage/sessionStorage'),
+    (r'\bdocument\.cookie\b', 'lee o escribe cookies'),
+]
+js_dir = os.path.join(RAIZ, 'assets', 'js')
+for nombre in sorted(os.listdir(js_dir)):
+    if not nombre.endswith('.js') or nombre.startswith('three.'):
+        continue
+    codigo = leer(os.path.join('assets', 'js', nombre))
+    for patron, que in PROHIBIDO_JS:
+        if re.search(patron, codigo):
+            err(f'assets/js/{nombre}: {que}')
 
 # ---------- secretos y archivos sensibles ----------
 PATRONES = [
@@ -135,7 +179,7 @@ except FileNotFoundError:
     err('falta .well-known/security.txt')
 
 # ---------- archivos básicos ----------
-for rel in ('robots.txt', 'sitemap.xml', 'assets/favicon.svg', 'assets/og.png', 'assets/js/three.r160.min.js', 'assets/js/scene.js', 'assets/js/app.js'):
+for rel in ('robots.txt', 'sitemap.xml', 'assets/favicon.svg', 'assets/og.png', 'assets/js/three.r160.min.js', 'assets/js/scene.js', 'assets/js/app.js', 'assets/css/site.css'):
     if not os.path.exists(os.path.join(RAIZ, rel)):
         err(f'falta {rel}')
 # la pista que audio.js reproduce debe existir
