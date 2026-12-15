@@ -1,4 +1,4 @@
-# GEGH — Un solo trazo (v8.1)
+# GEGH — Un solo trazo (v8.2)
 
 Sitio de **Grupo Empresarial Guerrero Herrera S.A.S.** · [grupoguerreroherrera.com](https://www.grupoguerreroherrera.com/) · Bucaramanga.
 
@@ -42,7 +42,7 @@ assets/js/scene.js         escena 3D: formaciones, titulares, líneas, cámara, 
 assets/js/three.r160.min.js  Three.js r160 con sus complementos, en un solo archivo local
 assets/fonts/              tipografía propia (WOFF2, licencia OFL en LICENCIAS-OFL.txt)
 assets/brand/              identidad: isotipo (la G acoge la H) y logo horizontal en SVG/PNG
-assets/favicon.svg · assets/og.png · robots.txt · sitemap.xml · google*.html
+assets/favicon.svg · assets/og.jpg · robots.txt · sitemap.xml · google*.html
 .well-known/security.txt   contacto para reportes de seguridad (RFC 9116)
 SECURITY.md                política de seguridad (GitHub la muestra en la pestaña Security)
 scripts/verificar.py       verificación previa a publicar (la corre GitHub Actions)
