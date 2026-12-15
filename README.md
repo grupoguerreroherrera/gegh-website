@@ -1,49 +1,46 @@
-# GEGH — Un solo trazo (v7.2)
+# GEGH — Un solo trazo (v8.0)
 
 Sitio de **Grupo Empresarial Guerrero Herrera S.A.S.** · [grupoguerreroherrera.com](https://www.grupoguerreroherrera.com/) · Bucaramanga.
 
-Página estática, sin build ni npm. El dominio apunta a **Vercel**, que publica automáticamente lo que haya en la rama `main` del repositorio de GitHub: reemplaza los archivos del repositorio por los de esta carpeta (incluidos `vercel.json`, `.well-known/`, `.github/` y `.gitignore`), haz commit en `main` y Vercel despliega en un minuto. El archivo `vercel.json` es el que pone las cabeceras de seguridad; sin él, el sitio funciona igual pero sin esa capa.
+Página estática, sin build ni npm. El dominio apunta a **Vercel**, que publica automáticamente lo que haya en la rama `main` del repositorio de GitHub. El archivo `vercel.json` es el que pone las cabeceras de seguridad; sin él, el sitio funciona igual pero sin esa capa.
 
 ## Concepto
 
-Una línea luminosa (el trazo) recorre el espacio y el scroll empuja la cámara de capítulo en capítulo. En cada estación el trazo se convierte en algo:
+**216 piezas, cuatro oficios, un solo trazo.** La escena 3D ocupa toda la pantalla. Los mismos 216 bloques forman el monograma (la G que acoge la H) y, con el scroll, se desarman y se vuelven a armar en una formación distinta por capítulo:
 
-| Capítulo | Objeto (render de Firefly, assets/img) |
-|---|---|
-| 00 Inicio | trazo de vidrio oscuro |
-| 01 Manifiesto | tres hebras de vidrio trenzadas |
-| 02 Diseño | cinta de vidrio violeta |
-| 03 Software | cubo de cubos con luz cian |
-| 04 Multimedia | onda de ámbar líquido (late con la música) |
-| 05 Aprendizaje | plataformas de vidrio apiladas con luz menta |
-| 06 Proceso | cinco esferas de vidrio |
-| 07 Colaboración | tres cristales (el central, violeta) |
-| 08 Contacto | cordillera de vidrio con un punto de luz |
+| Capítulo | Formación | Fondo |
+|---|---|---|
+| 00 Inicio | monograma GH | tinta |
+| 01 Manifiesto | las piezas flotando sueltas | tinta |
+| 02 Diseño gráfico | retícula de 18 × 12 | bermellón |
+| 03 Software y desarrollo web | matriz de 6 × 6 × 6 con bordes encendidos | tinta |
+| 04 Multimedia | onda de 72 barras (sigue el espectro de la música) | hueso |
+| 05 Formación virtual (Aulea Viva) | aula de 6 gradas | tinta |
+| 06 Proceso | escalera de cinco escalones | bermellón |
+| 07 Colaboración | tres torres de 4, 8 y 12 niveles | hueso |
+| 08 Contacto | el monograma, de nuevo | tinta |
 
-Los objetos son renders (PNG de Firefly limpiados y convertidos a WebP, ~290 KB en total). En la escena tienen volumen (la silueta del render se infla en una malla, así al girar muestran profundidad, sombreado y borde), giran con el scroll, acompañan a la cámara mientras se lee el capítulo y se desvanecen al cambiar de capítulo; se inclinan con el puntero, un destello de luz los recorre cada pocos segundos, el color del capítulo se refleja en ellos y la niebla los funde con el fondo. Post: bloom HDR y tone mapping ACES.
+- **Los titulares viven dentro de la escena**: son planos con texto colocados detrás de las piezas, que los tapan y pasan por delante. Al cambiar de capítulo, las líneas se deslizan en direcciones opuestas. El mismo titular existe en el HTML (oculto a la vista cuando hay 3D) para buscadores y lectores de pantalla.
+- **Cada dato es una etiqueta unida a un bloque** por una línea fina (servicios, fases, contacto). Al llegar al capítulo el texto de la etiqueta se descifra.
+- **Los planes** muestran su nombre bajo cada torre; "Ver qué incluye" abre un panel con el detalle.
+- **Interacción**: las piezas se apartan del puntero, se puede arrastrar para girar la formación y entre capítulos hay una interferencia breve en la imagen.
+- **Compuerta**: se entra con sonido o en silencio; al entrar, las piezas sueltas arman el monograma.
+- **Paleta**: tinta `#0b0a0d`, hueso `#efe8da` y bermellón `#f2431a` / `#ff4a1c`. **Tipografía**: una sola familia, Archivo (variable en ancho y peso): expandida y pesada en titulares y etiquetas, ancho normal en lectura.
 
-Para cambiar un objeto: reemplaza el archivo en `assets/img/` (1024×1024, fondo negro puro) y, si hace falta, ajusta su posición en el arreglo `OBJECTS` al inicio de `scene.js` (adelante, lado, arriba, tamaño; valores distintos para escritorio `d` y móvil `m`). Las imágenes se guardan en caché una semana (`vercel.json`): si reemplazas una con el mismo nombre, los visitantes recientes pueden ver la anterior hasta siete días; cámbiale el nombre si quieres que se vea al instante.
-
-Cada objeto se materializa: al llegar a su capítulo, miles de partículas de luz muestreadas del propio render se reúnen hasta formarlo, y al irse se disuelven (reversible con el scroll). Los títulos entran palabra por palabra; los botones son magnéticos; al tocar un objeto con el puntero suena una campana de vidrio.
-
-En escritorio el scroll tiene inercia propia (la rueda mueve un objetivo y la página lo sigue con amortiguación); los textos de cada capítulo suben despacio y se despiden al final; al entrar en un capítulo hay una onda de choque sutil en la imagen; el puntero atrae a los objetos y los enciende.
-
-La banda sonora es una pista propia (`assets/audio`, 2,5 MB, 128 kbps) que suena en bucle continuo: dos reproductores se alternan con un fundido cruzado de cuatro segundos antes del final, así nunca se oye el corte. Entra enfocándose junto con la cámara, se pausa al cambiar de pestaña y continúa al volver. Se activa con "Entrar con sonido" o con el botón **Sonido** de la barra. Quedan dos gestos de ruido (sin notas, para no chocar con la música): un soplo al cambiar de capítulo y un tic al pulsar.
+La banda sonora (`assets/audio`, 3,5 MB) suena en bucle continuo: dos reproductores se alternan con un fundido cruzado de cuatro segundos antes del final, así nunca se oye el corte. Entra enfocándose junto con la cámara, se pausa al cambiar de pestaña y continúa al volver. Se activa con "Entrar con sonido" o con el botón **Sonido** de abajo a la izquierda. Quedan dos gestos de ruido (sin notas, para no chocar con la música): un soplo al cambiar de capítulo y un tic al pulsar.
 
 ## Archivos
 
 ```
 index.html                 contenido, estilos, metadatos (SEO, Open Graph, JSON-LD)
 vercel.json                cabeceras de seguridad y caché (las aplica Vercel)
-assets/js/util.js          interpolación, easing, flags de dispositivo
-assets/js/audio.js         banda sonora (bucle con fundido cruzado) y gestos de ruido
+assets/js/audio.js         banda sonora (bucle con fundido cruzado), espectro y gestos de ruido
 assets/audio/              pista del sitio (guarda aparte su licencia o recibo)
-assets/js/scene.js         escena 3D (Three.js r128): riel, trazo, piezas por capítulo, post-proceso
-assets/js/app.js           compuerta, scroll → riel, revelados, sonido, cursor, reloj, menú
-assets/js/three.r128.min.js
-assets/fonts/              tipografías propias (WOFF2, licencia OFL en LICENCIAS-OFL.txt)
-assets/img/                objetos por capítulo
-assets/brand/               identidad: isotipo (la G acoge la H) y logo horizontal en SVG/PNG
+assets/js/app.js           compuerta, scroll → capítulo, etiquetas, panel de planes, sonido, reloj
+assets/js/scene.js         escena 3D: formaciones, titulares, líneas, cámara, post-proceso
+assets/js/three.r160.min.js  Three.js r160 con sus complementos, en un solo archivo local
+assets/fonts/              tipografía propia (WOFF2, licencia OFL en LICENCIAS-OFL.txt)
+assets/brand/              identidad: isotipo (la G acoge la H) y logo horizontal en SVG/PNG
 assets/favicon.svg · assets/og.png · robots.txt · sitemap.xml · google*.html
 .well-known/security.txt   contacto para reportes de seguridad (RFC 9116)
 SECURITY.md                política de seguridad (GitHub la muestra en la pestaña Security)
@@ -55,17 +52,19 @@ scripts/verificar.py       verificación previa a publicar (la corre GitHub Acti
 
 - **GEGH** es el paraguas: diseño, software y multimedia.
 - **Aulea Viva** ([auleaviva.com](https://auleaviva.com/)) es la marca de formación virtual del grupo. En este sitio el capítulo 05 la presenta y enlaza; los servicios de LMS, diseño instruccional y auditoría de aulas se venden bajo ella, no en paralelo.
-- La identidad (isotipo G-acoge-H, paleta marino #12253F / verde azulado #1C8C8A, Inter) vive en `assets/brand/`; el sitio la usa en la compuerta, la barra de navegación, el favicon y la imagen Open Graph, sobre su propio tema oscuro.
+- La identidad de marca (isotipo G-acoge-H, logo horizontal) vive en `assets/brand/`; el favicon y la imagen Open Graph la usan. El sitio dibuja el isotipo con sus propios colores (hueso y bermellón) sobre su tema.
 
 ## Dónde tocar
 
-- **Textos**: `index.html`, por capítulos (`#hero`, `#manifiesto`, `#servicios`, `#software`, `#multimedia`, `#proceso`, `#colaboracion`, `#contacto`).
+- **Textos**: `index.html`, por capítulos (`#hero`, `#manifiesto`, `#servicios`, `#software`, `#multimedia`, `#aprendizaje`, `#proceso`, `#colaboracion`, `#contacto`). Cada capítulo tiene su titular (`.tt`), sus etiquetas (`.call`) y su línea de acción (`.bc`).
+- **Titulares de la escena**: si cambias un titular en el HTML, cámbialo también en el arreglo `TITLES` de `scene.js` (una entrada por capítulo, una cadena por línea; la última línea va en el color de acento).
 - **WhatsApp**: busca `573025280632`; cada botón lleva un mensaje prellenado distinto.
-- **Colores y tipografías**: variables al inicio del `<style>` (`--ink`, `--bone`, `--violeta`, `--cian`, `--ambar`, `--font-*`). Las tipografías se sirven desde `assets/fonts` (sin Google Fonts): para cambiar una, añade su WOFF2 ahí y su `@font-face` junto a los demás.
+- **Colores**: variables al inicio del `<style>` (`--ink`, `--bone`, `--field`, `--red`, `--signal`) y, para la escena, las constantes `INK`, `BONE`, `FIELD`, `RED` y `SIG` de `scene.js`.
+- **Tipografía**: se sirve desde `assets/fonts` (sin Google Fonts). Para cambiarla, añade su WOFF2 ahí, ajusta el `@font-face` del `<style>` y el nombre de la familia en `buildTitles` (`scene.js`).
 - **Música**: reemplaza el archivo en `assets/audio/` y actualiza `TRACK` al inicio de `audio.js` (ruta, cola de silencio final que se recorta del bucle, duración del fundido y nivel). Si cambias la pista con el mismo nombre, los visitantes recientes pueden oír la anterior hasta siete días (caché).
-- **Escena**: `scene.js`. Las estaciones están en `_buildPath` (puntos del riel); cada pieza en su `_build…`. En móvil las piezas se colocan arriba del texto; en escritorio, al lado contrario del texto.
-- **Intro**: `app.js`, bloque "Compuerta"; `scene.playIntro()` controla la duración (3,2 s). El isotipo de la compuerta se dibuja con CSS (`.gate__mark .gs`, un trazo por tramo).
-- **Regla de oro**: nada de `<script>` inline ni atributos `onclick` en el HTML (la CSP los bloquea); todo el JavaScript va en `assets/js`. `scripts/verificar.py` avisa si se rompe esta regla.
+- **Escena**: `scene.js`. Cada formación es una función que devuelve 216 huecos (`monogram`, `exploded`, `grid`, `lattice`, `wave`, `aula`, `stairs`, `towers`); el arreglo `P` define cámara, colores y luz por capítulo.
+- **Three.js**: `three.r160.min.js` es three.js r160 más `RoundedBoxGeometry`, `EffectComposer`, `RenderPass`, `GTAOPass`, `UnrealBloomPass`, `ShaderPass` y `OutputPass`, empaquetados una sola vez con esbuild (`--bundle --format=esm --minify`). No hace falta volver a generarlo para editar el sitio.
+- **Regla de oro**: nada de `<script>` inline ni atributos `onclick` en el HTML (la CSP los bloquea) y nada de `innerHTML` en el JavaScript (Trusted Types lo bloquea); todo el JavaScript va en `assets/js`. `scripts/verificar.py` avisa si se rompe la primera regla.
 
 ## Seguridad
 
@@ -80,12 +79,12 @@ El sitio es estático: no tiene servidor propio, base de datos, cuentas, formula
 | `Permissions-Policy`: cámara, micrófono, geolocalización, sensores, pagos, USB y Topics desactivados | `vercel.json` | que cualquier código futuro pida esos permisos |
 | HSTS (2 años, subdominios, preload) + HTTPS forzado | `vercel.json` + Vercel | degradar a HTTP |
 | COOP / CORP `same-origin`; CORS acotado al dominio | `vercel.json` | que otros orígenes lean o embeban los recursos |
-| **Sin terceros**: Three.js y las tipografías viven en `assets/` | `index.html` | dependencia y fuga de datos a CDNs/Google Fonts (relevante para visitantes europeos: RGPD) |
+| **Sin terceros**: Three.js, la tipografía y la música viven en `assets/` | `index.html` | dependencia y fuga de datos a CDNs/Google Fonts (relevante para visitantes europeos: RGPD) |
 | `.well-known/security.txt` y `SECURITY.md` | raíz | que alguien que encuentre un fallo no sepa a quién avisar |
 | `scripts/verificar.py` en GitHub Actions | `.github/` | subir secretos, archivos `.env`, scripts inline o recursos `http://` por descuido |
 | `.gitignore` con `.env`, llaves y `.vercel/` | raíz | versionar secretos sin querer |
 
-Three.js se incluye fijado en r128 (`assets/js/three.r128.min.js`); solo se usa para dibujar, sin cargar archivos de terceros ni entrada del usuario, así que no tiene superficie de ataque. Actualizarlo es opcional y un cambio de API, no de seguridad.
+Three.js se incluye fijado en r160 junto con sus complementos (`assets/js/three.r160.min.js`, un solo archivo local); solo se usa para dibujar, sin cargar archivos de terceros ni entrada del usuario, así que no tiene superficie de ataque. Actualizarlo es opcional y un cambio de API, no de seguridad.
 
 **Pendientes que no se hacen desde el código** (se configuran en las cuentas y el DNS):
 
@@ -97,10 +96,12 @@ Three.js se incluye fijado en r128 (`assets/js/three.r128.min.js`); solo se usa 
 
 ## Accesibilidad y rendimiento
 
-- `prefers-reduced-motion`: sin intro de cámara, sin revelados, movimiento mínimo.
-- Sin WebGL: fondo estático y todo el contenido visible.
-- Calidad adaptativa: si el equipo no da la talla, baja la densidad de píxeles.
+- `prefers-reduced-motion`: sin animación de entrada, sin interferencia ni movimiento en reposo; las formaciones siguen al scroll.
+- Sin WebGL: fondo de color por capítulo y todo el contenido visible, con los titulares en HTML.
+- Sin JavaScript: no hay compuerta y el contenido queda visible.
+- Calidad adaptativa: si el equipo no sostiene los cuadros, baja la densidad de píxeles y apaga la oclusión ambiental.
 - El contenido es HTML real (indexable); el 3D va detrás.
-- Una sola conexión: todo sale de `www.grupoguerreroherrera.com` (sin DNS ni TLS extra hacia Google Fonts).
+- Una sola conexión: todo sale de `www.grupoguerreroherrera.com` (sin DNS ni TLS extra hacia terceros).
+- En pantallas angostas la escena es la misma y las etiquetas bajan a una franja inferior, sin líneas.
 
 © 2026 Grupo Empresarial Guerrero Herrera S.A.S.
